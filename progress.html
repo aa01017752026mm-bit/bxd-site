@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B_X_D | مستوى التقدم</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">B_X_D</a>
+      <div class="nav-links">
+        <a href="progress.html" class="active">مستوى التقدم</a>
+        <a href="courses.html">الكورسات</a>
+        <a href="files.html">الملفات</a>
+        <a href="lab.html">الترمنال</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel">
+      <span class="badge">Student Progress &amp; Rank</span>
+      <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 12px 0 8px; color: #fff;">
+        متابعة مستوى التقدم والرتبة
+      </h1>
+      <p style="color: var(--muted);">
+        هنا بتشوف نسبة إنجازك، رتبتك الحالية اللي بيحددها الأدمن، والكورسات والملفات المفتوحة على حسابك.
+      </p>
+
+      <div id="needAccountBox" class="card" style="margin-top: 22px; display:none;">
+        <h3>يلزم إنشاء حساب أولاً</h3>
+        <p style="margin-bottom:14px;">عشان تتابع مستوى تقدمك وتفتح الكورسات والملفات، ابدأ بإنشاء حسابك من الصفحة التعريفية.</p>
+        <a href="index.html" class="btn">الذهاب لإنشاء الحساب</a>
+      </div>
+
+      <div id="progressContent" style="display:none; margin-top: 22px;">
+        <div class="card" style="background: rgba(9, 20, 16, 0.95);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-gold" id="userRankText">الرتبة: Member</span>
+              <h2 id="userNameText" style="color:#fff; font-size:1.35rem; margin-top:8px;"></h2>
+              <p id="userEmailText"></p>
+            </div>
+            <div style="font-family:Consolas, monospace; font-size:1.6rem; font-weight:900; color:var(--warn);" id="userPercentText">0%</div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="userProgressBar" style="width: 0%;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--muted);">
+            <span>مؤشر الإنجاز العام داخل المنصة</span>
+            <span id="userUnlockSummary">0 كورس • 0 ملف</span>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <div class="card">
+            <span class="badge">الكورسات المفتوحة</span>
+            <h3 id="unlockedCoursesCount">0</h3>
+            <ul id="unlockedCoursesList" style="list-style:none; color:var(--muted); font-size:0.9rem; margin-top:8px;"></ul>
+          </div>
+
+          <div class="card">
+            <span class="badge">الملفات المفتوحة</span>
+            <h3 id="unlockedFilesCount">0</h3>
+            <ul id="unlockedFilesList" style="list-style:none; color:var(--muted); font-size:0.9rem; margin-top:8px;"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">B_X_D • Ahmed Mohamed (@b_x_d_eng_a7med)</footer>
+
+  <script src="store.js"></script>
+  <script>
+    // خلفية النقاط والخطوط + تتبع الماوس
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    const mouseGlow = document.getElementById("mouseGlow");
+    const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, active: false };
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 1.4
+      }));
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      mouseGlow.style.opacity = "1";
+      mouseGlow.style.left = `${e.clientX}px`;
+      mouseGlow.style.top = `${e.clientY}px`;
+    });
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+      mouseGlow.style.opacity = "0";
+    });
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.045)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        const nearGlow = pointer.active && Math.hypot(n.x - pointer.x, n.y - pointer.y) < 180;
+        ctx.fillStyle = nearGlow ? "rgba(74, 222, 128, 0.9)" : "rgba(34, 197, 94, 0.45)";
+        ctx.beginPath(); ctx.arc(n.x, n.y, nearGlow ? n.r + 1.1 : n.r, 0, Math.PI * 2); ctx.fill();
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 125) {
+            ctx.strokeStyle = `rgba(34, 197, 94, ${((1 - d / 125) * (nearGlow ? 0.45 : 0.18)).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // عرض بيانات التقدم
+    const user = BXDStore.getCurrentUser();
+    const needAccountBox = document.getElementById("needAccountBox");
+    const progressContent = document.getElementById("progressContent");
+
+    if (!user) {
+      needAccountBox.style.display = "block";
+    } else {
+      progressContent.style.display = "block";
+      const pct = Math.max(0, Math.min(100, Number(user.progress) || 0));
+      document.getElementById("userRankText").textContent = `الرتبة: ${user.rank || "Member"}`;
+      document.getElementById("userNameText").textContent = user.name;
+      document.getElementById("userEmailText").textContent = user.email;
+      document.getElementById("userPercentText").textContent = `${pct}%`;
+      document.getElementById("userProgressBar").style.width = `${pct}%`;
+
+      const allCourses = BXDStore.getCourses();
+      const allFiles = BXDStore.getFiles();
+      const myCourses = allCourses.filter((c) => (user.unlockedCourses || []).includes(c.id));
+      const myFiles = allFiles.filter((f) => (user.unlockedFiles || []).includes(f.id));
+
+      document.getElementById("userUnlockSummary").textContent = `${myCourses.length} كورس • ${myFiles.length} ملف`;
+      document.getElementById("unlockedCoursesCount").textContent = `${myCourses.length} كورس مفتوح`;
+      document.getElementById("unlockedFilesCount").textContent = `${myFiles.length} ملف مفتوح`;
+
+      document.getElementById("unlockedCoursesList").innerHTML = myCourses.length
+        ? myCourses.map((c) => `<li>• ${c.title}</li>`).join("")
+        : `<li>لم يتم فتح أي كورس بعد.</li>`;
+
+      document.getElementById("unlockedFilesList").innerHTML = myFiles.length
+        ? myFiles.map((f) => `<li>• ${f.title}</li>`).join("")
+        : `<li>لم يتم فتح أي ملف بعد.</li>`;
+    }
+  </script>
+</body>
+</html>

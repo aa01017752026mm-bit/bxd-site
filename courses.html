@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B_X_D | الكورسات</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">B_X_D</a>
+      <div class="nav-links">
+        <a href="progress.html">مستوى التقدم</a>
+        <a href="courses.html" class="active">الكورسات</a>
+        <a href="files.html">الملفات</a>
+        <a href="lab.html">الترمنال</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel">
+      <span class="badge">Paid &amp; Structured Courses</span>
+      <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 12px 0 8px; color: #fff;">
+        الكورسات المتاحة على المنصة
+      </h1>
+      <p style="color: var(--muted);">
+        تصفح الكورسات اللي بيحددها الأدمن بأسعارها، وبعد إنشاء حسابك افتح الكورس وابدأ التقدم فيه.
+      </p>
+
+      <div id="userNotice" class="card" style="margin-top: 18px; display:none;">
+        <h3>أنشئ حسابك أولاً لفتح الكورسات</h3>
+        <p style="margin-bottom:12px;">تقدر تشوف الكورسات والأسعار دلوقتي، وعشان تفتح كورس وتتابع تقدمك أنشئ حساب من الصفحة التعريفية.</p>
+        <a href="index.html" class="btn">إنشاء حساب الآن</a>
+      </div>
+
+      <div id="feedbackMsg" style="margin-top: 14px; font-weight: 700; color: var(--warn);"></div>
+
+      <div class="cards-grid" id="coursesGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">B_X_D • Ahmed Mohamed (@b_x_d_eng_a7med)</footer>
+
+  <script src="store.js"></script>
+  <script>
+    // خلفية النقاط والخطوط + تتبع الماوس
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    const mouseGlow = document.getElementById("mouseGlow");
+    const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, active: false };
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 1.4
+      }));
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      mouseGlow.style.opacity = "1";
+      mouseGlow.style.left = `${e.clientX}px`;
+      mouseGlow.style.top = `${e.clientY}px`;
+    });
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+      mouseGlow.style.opacity = "0";
+    });
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.045)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        const nearGlow = pointer.active && Math.hypot(n.x - pointer.x, n.y - pointer.y) < 180;
+        ctx.fillStyle = nearGlow ? "rgba(74, 222, 128, 0.9)" : "rgba(34, 197, 94, 0.45)";
+        ctx.beginPath(); ctx.arc(n.x, n.y, nearGlow ? n.r + 1.1 : n.r, 0, Math.PI * 2); ctx.fill();
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 125) {
+            ctx.strokeStyle = `rgba(34, 197, 94, ${((1 - d / 125) * (nearGlow ? 0.45 : 0.18)).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // عرض الكورسات والتفاعل معها
+    const coursesGrid = document.getElementById("coursesGrid");
+    const userNotice = document.getElementById("userNotice");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+
+    function renderCourses() {
+      const user = BXDStore.getCurrentUser();
+      const courses = BXDStore.getCourses();
+      userNotice.style.display = user ? "none" : "block";
+
+      if (!courses.length) {
+        coursesGrid.innerHTML = `<div class="card"><h3>لا توجد كورسات مضافة حالياً</h3><p>سيتم إضافة الكورسات قريباً من لوحة الإدارة.</p></div>`;
+        return;
+      }
+
+      coursesGrid.innerHTML = courses.map((c) => {
+        const unlocked = Boolean(user && (user.unlockedCourses || []).includes(c.id));
+        const priceLabel = Number(c.price) > 0 ? `${c.price} EGP` : "مجاني";
+        return `
+          <article class="card">
+            <span class="badge">${unlocked ? "مفتوح على حسابك" : "كورس"}</span>
+            <h3>${c.title}</h3>
+            <p>${c.desc}</p>
+            <div class="price-tag">السعر: ${priceLabel}</div>
+            ${
+              unlocked
+                ? `<a href="${c.url || "#"}" class="btn" style="width:100%;">دخول محتوى الكورس</a>`
+                : `<button class="btn" type="button" style="width:100%;" data-course-id="${c.id}">اشتراك / فتح الكورس (${priceLabel})</button>`
+            }
+          </article>
+        `;
+      }).join("");
+
+      coursesGrid.querySelectorAll("[data-course-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const res = BXDStore.unlockItemForCurrentUser("course", btn.dataset.courseId);
+          if (!res.ok && res.needAccount) {
+            feedbackMsg.textContent = "من فضلك أنشئ حسابك أولاً من الصفحة التعريفية لفتح الكورس.";
+            return;
+          }
+          feedbackMsg.textContent = "تم فتح الكورس على حسابك وتحديث مستوى تقدمك بنجاح!";
+          renderCourses();
+        });
+      });
+    }
+
+    renderCourses();
+  </script>
+</body>
+</html>
