@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B_X_D | بيئة الاختبار التفاعلية</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .cyber-input {
+      flex: 1;
+      min-width: 230px;
+      direction: ltr;
+      text-align: left;
+      background: #040907;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #ecfdf5;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.94rem;
+    }
+    .terminal-out {
+      direction: ltr;
+      text-align: left;
+      background: #040907;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 14px;
+      padding: 18px;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: #dcfce7;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+    .verdict {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .verdict.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">B_X_D</a>
+      <div class="nav-links">
+        <a href="index.html">الصفحة التعريفية</a>
+        <a href="resources.html">الأدوات والملفات والكورسات</a>
+        <a href="lab.html" class="active">بيئة الاختبار</a>
+        <a href="socials.html">مواقع التواصل</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel">
+      <span class="badge">Isolated Sandbox Environment</span>
+      <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 12px 0 8px; color: #fff;">
+        بيئة الاختبار التفاعلية (B_X_D Sandbox)
+      </h1>
+      <p style="color: var(--muted); margin-bottom: 20px;">
+        جرّب محاكاة SQL Injection وقارن بين الاستعلام الضعيف والاستعلام المؤمّن داخل متصفحك بأمان تام.
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input class="cyber-input" id="sqlInput" type="text" value="ahmed_bxd" />
+        <button class="btn btn-outline" id="injectBtn" type="button">حقن Payload تجريبي</button>
+        <button class="btn" id="toggleSafeBtn" type="button">تفعيل الحماية (?)</button>
+      </div>
+
+      <div class="terminal-out" id="sqlPreview"></div>
+      <div class="verdict" id="sqlStatus"></div>
+    </section>
+  </main>
+
+  <footer class="footer">B_X_D • Ahmed Mohamed (@b_x_d_eng_a7med)</footer>
+
+  <script>
+    // خلفية النقاط والخطوط المتحركة + تتبع الماوس
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    const mouseGlow = document.getElementById("mouseGlow");
+    const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, active: false };
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 1.4
+      }));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      mouseGlow.style.opacity = "1";
+      mouseGlow.style.left = `${e.clientX}px`;
+      mouseGlow.style.top = `${e.clientY}px`;
+    });
+
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+      mouseGlow.style.opacity = "0";
+    });
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.045)";
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+        const distMouse = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+        const nearGlow = pointer.active && distMouse < 180;
+
+        ctx.fillStyle = nearGlow ? "rgba(74, 222, 128, 0.9)" : "rgba(34, 197, 94, 0.45)";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, nearGlow ? n.r + 1.1 : n.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 125) {
+            const alpha = (1 - d / 125) * (nearGlow ? 0.45 : 0.18);
+            ctx.strokeStyle = `rgba(34, 197, 94, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // منطق المختبر
+    const sqlInput = document.getElementById("sqlInput");
+    const sqlPreview = document.getElementById("sqlPreview");
+    const sqlStatus = document.getElementById("sqlStatus");
+    const toggleSafeBtn = document.getElementById("toggleSafeBtn");
+    let isSafe = false;
+
+    function updateLab() {
+      const val = sqlInput.value;
+      const risky = /('|--|;|\bOR\b|\bUNION\b|\bSELECT\b|=)/i.test(val);
+
+      if (!isSafe) {
+        sqlPreview.textContent =
+`// Vulnerable SQL Query
+const query = "SELECT id, username, role FROM users WHERE username = '" + "${val}" + "';";`;
+        if (risky) {
+          sqlStatus.className = "verdict danger";
+          sqlStatus.textContent = "اختراق ناجح داخل المعمل: المدخلات غيّرت منطق استعلام SQL!";
+        } else {
+          sqlStatus.className = "verdict";
+          sqlStatus.textContent = "المدخل طبيعي حالياً، جرّب زر حقن Payload لرؤية تأثير الثغرة.";
+        }
+      } else {
+        sqlPreview.textContent =
+`// Protected Parameterized Query
+const [rows] = await db.execute(
+  "SELECT id, username, role FROM users WHERE username = ? LIMIT 1",
+  [${JSON.stringify(val)}]
+);`;
+        sqlStatus.className = "verdict";
+        sqlStatus.textContent = "مؤمّن: قاعدة البيانات تعاملت مع المدخل كنص عادي وتم إحباط المحاولة.";
+      }
+    }
+
+    sqlInput.addEventListener("input", updateLab);
+    document.getElementById("injectBtn").addEventListener("click", () => {
+      sqlInput.value = "' OR '1'='1' --";
+      updateLab();
+    });
+    toggleSafeBtn.addEventListener("click", () => {
+      isSafe = !isSafe;
+      toggleSafeBtn.textContent = isSafe ? "العودة للوضع الضعيف" : "تفعيل الحماية (?)";
+      updateLab();
+    });
+    updateLab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B_X_D | الأدوات والملفات والكورسات</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">B_X_D</a>
+      <div class="nav-links">
+        <a href="index.html">الصفحة التعريفية</a>
+        <a href="resources.html" class="active">الأدوات والملفات والكورسات</a>
+        <a href="lab.html">بيئة الاختبار</a>
+        <a href="socials.html">مواقع التواصل</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel">
+      <span class="badge">Tools • Files • Full Courses</span>
+      <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 12px 0 8px; color: #fff;">
+        مكتبة الأدوات والملفات والكورسات الكاملة
+      </h1>
+      <p style="color: var(--muted); margin-bottom: 20px;">
+        تصفح وحمّل الأدوات البرمجية، الملفات والملخصات العملية، أو ابدأ في الكورسات الكاملة المرتبة خطوة بخطوة.
+      </p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px;" id="filterBar">
+        <button class="btn" data-filter="all" type="button">الكل</button>
+        <button class="btn btn-outline" data-filter="tool" type="button">الأدوات</button>
+        <button class="btn btn-outline" data-filter="file" type="button">الملفات والملخصات</button>
+        <button class="btn btn-outline" data-filter="course" type="button">الكورسات الكاملة</button>
+      </div>
+
+      <div class="cards-grid" id="resourcesGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">B_X_D • Ahmed Mohamed (@b_x_d_eng_a7med)</footer>
+
+  <script>
+    // خلفية النقاط والخطوط المتحركة + تتبع الماوس
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    const mouseGlow = document.getElementById("mouseGlow");
+    const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, active: false };
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 1.4
+      }));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      mouseGlow.style.opacity = "1";
+      mouseGlow.style.left = `${e.clientX}px`;
+      mouseGlow.style.top = `${e.clientY}px`;
+    });
+
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+      mouseGlow.style.opacity = "0";
+    });
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.045)";
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+        const distMouse = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+        const nearGlow = pointer.active && distMouse < 180;
+
+        ctx.fillStyle = nearGlow ? "rgba(74, 222, 128, 0.9)" : "rgba(34, 197, 94, 0.45)";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, nearGlow ? n.r + 1.1 : n.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 125) {
+            const alpha = (1 - d / 125) * (nearGlow ? 0.45 : 0.18);
+            ctx.strokeStyle = `rgba(34, 197, 94, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // بيانات الأدوات والملفات والكورسات (أضف أي عنصر جديد هنا بسهولة)
+    const resourcesData = [
+      {
+        type: "tool",
+        categoryLabel: "أداة فحص",
+        title: "HTTP Security Headers Scanner",
+        desc: "أداة لفحص رؤوس الأمان في المواقع واكتشاف غياب CSP و HSTS و X-Frame-Options.",
+        actionLabel: "تحميل / تشغيل الأداة",
+        link: "#"
+      },
+      {
+        type: "course",
+        categoryLabel: "كورس كامل",
+        title: "كورس أساسيات أمن تطبيقات الويب (Web AppSec)",
+        desc: "شرح عملي متكامل من الصفر لأشهر ثغرات الويب وكيفية تأمين الكود وقواعد البيانات.",
+        actionLabel: "بدء الكورس",
+        link: "#"
+      },
+      {
+        type: "file",
+        categoryLabel: "ملف مرجعي",
+        title: "دليل تأمين كود الويب (Secure Coding Checklist)",
+        desc: "ملف مرتب بأهم قواعد التحقق من المدخلات وحماية الجلسات قبل رفع أي مشروع.",
+        actionLabel: "تحميل الملف",
+        link: "#"
+      },
+      {
+        type: "course",
+        categoryLabel: "كورس كامل",
+        title: "كورس تطوير الويب العملي من الصفر للنشر",
+        desc: "بناء مواقع سريعة ومتجاوبة ونشرها على Cloudflare Pages خطوة بخطوة.",
+        actionLabel: "بدء الكورس",
+        link: "#"
+      }
+    ];
+
+    const grid = document.getElementById("resourcesGrid");
+    const filterBtns = document.querySelectorAll("#filterBar button");
+
+    function renderResources(filter = "all") {
+      const items = filter === "all"
+        ? resourcesData
+        : resourcesData.filter((item) => item.type === filter);
+
+      grid.innerHTML = items.map((item) => `
+        <article class="card">
+          <span class="badge">${item.categoryLabel}</span>
+          <h3>${item.title}</h3>
+          <p style="margin-bottom:14px;">${item.desc}</p>
+          <a href="${item.link}" class="btn" style="width:100%;">${item.actionLabel}</a>
+        </article>
+      `).join("");
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.add("btn-outline"));
+        btn.classList.remove("btn-outline");
+        renderResources(btn.dataset.filter);
+      });
+    });
+
+    renderResources("all");
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B_X_D | أحمد محمد — تطوير الويب وأمن المعلومات</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">B_X_D</a>
+      <div class="nav-links">
+        <a href="index.html" class="active">الصفحة التعريفية</a>
+        <a href="resources.html">الأدوات والملفات والكورسات</a>
+        <a href="lab.html">بيئة الاختبار</a>
+        <a href="socials.html">مواقع التواصل</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="panel">
+      <div class="hero-grid">
+        <div>
+          <span class="badge">Web Development &amp; Cybersecurity</span>
+          <h1 style="font-size: clamp(1.8rem, 3.6vw, 2.65rem); margin: 14px 0 12px; color: #fff;">
+            أهلاً بيكم في <span style="color:#4ade80;">B_X_D</span> — معاكم أحمد محمد
+          </h1>
+          <p style="color: var(--muted); font-size: 1.03rem; margin-bottom: 22px;">
+            مطور ويب وباحث في أمن المعلومات. بنبني تطبيقات ويب حقيقية، ونشرح الثغرات وإزاي نقفلها صح بالكود، ونوفرلك أدوات، ملفات، كورسات كاملة، وبيئة اختبار تفاعلية.
+          </p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="lab.html" class="btn">ادخل بيئة الاختبار</a>
+            <a href="resources.html" class="btn btn-outline">الأدوات والكورسات</a>
+          </div>
+        </div>
+
+        <div class="avatar-box" id="avatarBox">
+          <div class="avatar-card" id="avatarCard">B_X_D</div>
+          <div class="avatar-label">@b_x_d_eng_a7med</div>
+        </div>
+      </div>
+
+      <div class="cards-grid" style="margin-top: 32px;">
+        <div class="card">
+          <span class="badge">01 // تطوير الويب</span>
+          <h3>بناء مواقع وتطبيقات حديثة</h3>
+          <p>تصميم وبرمجة واجهات وتطبيقات ويب سريعة وآمنة مبنية بأحدث معايير الأداء والحماية.</p>
+        </div>
+        <div class="card">
+          <span class="badge">02 // أمن المعلومات</span>
+          <h3>تحليل الثغرات وتأمين الكود</h3>
+          <p>فهم عملي لكيفية استغلال ثغرات الويب الشائعة وإغلاقها برمجياً على مستوى الكود والسيرفر.</p>
+        </div>
+        <div class="card">
+          <span class="badge">03 // أدوات ومختبرات</span>
+          <h3>تجربة مباشرة بدون تعقيد</h3>
+          <p>مكتبة متجددة من الأدوات والملفات والكورسات الكاملة مع بيئة اختبار تفاعلية جوه الموقع.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- زر ونافذة شات بوت السايبر سيكيورتي -->
+  <button class="chat-widget-btn" id="chatToggleBtn" type="button">مساعد السايبر AI</button>
+
+  <aside class="chat-drawer" id="chatDrawer" aria-label="شات بوت أمن المعلومات">
+    <div class="chat-head">
+      <span>B_X_D Cyber AI Assistant</span>
+      <button id="chatCloseBtn" type="button" style="background:none;border:none;color:#86efac;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">أهلاً بيك في مساعد <strong>B_X_D</strong> لأمن المعلومات. اسألني عن SQL Injection، XSS، حماية المواقع، أو أساسيات السايبر سيكيورتي.</div>
+    </div>
+
+    <div class="chat-quick">
+      <button type="button" data-q="إيه هو SQL Injection وإزاي أمنعه؟">SQL Injection</button>
+      <button type="button" data-q="إيه الفرق بين XSS و CSRF؟">XSS &amp; CSRF</button>
+      <button type="button" data-q="أبدأ منين في أمن معلومات الويب؟">منين أبدأ؟</button>
+    </div>
+
+    <form class="chat-input-row" id="chatForm">
+      <input type="text" id="chatInput" placeholder="اكتب سؤالك في السايبر سيكيورتي..." required />
+      <button class="btn" type="submit" style="padding:8px 14px; font-size:0.84rem;">إرسال</button>
+    </form>
+  </aside>
+
+  <footer class="footer">B_X_D • Ahmed Mohamed (@b_x_d_eng_a7med)</footer>
+
+  <script>
+    // 1. خلفية النقاط والخطوط المتحركة + تتبع الماوس
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    const mouseGlow = document.getElementById("mouseGlow");
+    const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, active: false };
+    let nodes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 1.4
+      }));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      mouseGlow.style.opacity = "1";
+      mouseGlow.style.left = `${e.clientX}px`;
+      mouseGlow.style.top = `${e.clientY}px`;
+    });
+
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+      mouseGlow.style.opacity = "0";
+    });
+
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.045)";
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+        const distMouse = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+        const nearGlow = pointer.active && distMouse < 180;
+
+        ctx.fillStyle = nearGlow ? "rgba(74, 222, 128, 0.9)" : "rgba(34, 197, 94, 0.45)";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, nearGlow ? n.r + 1.1 : n.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 125) {
+            const alpha = (1 - d / 125) * (nearGlow ? 0.45 : 0.18);
+            ctx.strokeStyle = `rgba(34, 197, 94, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // 2. تفاعل الأفاتار مع حركة الماوس
+    const avatarBox = document.getElementById("avatarBox");
+    const avatarCard = document.getElementById("avatarCard");
+
+    avatarBox.addEventListener("mousemove", (e) => {
+      const rect = avatarBox.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      avatarCard.style.transform = `rotateY(${nx * 26}deg) rotateX(${-ny * 26}deg) scale(1.04)`;
+    });
+
+    avatarBox.addEventListener("mouseleave", () => {
+      avatarCard.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
+    });
+
+    // 3. شات بوت السايبر سيكيورتي
+    const chatToggleBtn = document.getElementById("chatToggleBtn");
+    const chatDrawer = document.getElementById("chatDrawer");
+    const chatCloseBtn = document.getElementById("chatCloseBtn");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
+    chatToggleBtn.addEventListener("click", () => chatDrawer.classList.toggle("open"));
+    chatCloseBtn.addEventListener("click", () => chatDrawer.classList.remove("open"));
+
+    function getCyberAnswer(question) {
+      const q = question.toLowerCase();
+      if (q.includes("sql")) {
+        return "ثغرة SQL Injection بتحصل لما تدمج مدخلات المستخدم مباشرة جوه نص الاستعلام. الحل العملي هو استخدام Parameterized Queries أو Prepared Statements والتحقق من صحة المدخلات.";
+      }
+      if (q.includes("xss") || q.includes("csrf")) {
+        return "ثغرة XSS بتنفذ كود JavaScript جوه متصفح الضحية، وبتتقفل بتعقيم المخرجات (HTML Encoding) وتطبيق Content-Security-Policy. أما CSRF فبتستغل صلاحيات جلسة المستخدم المفتوحة وتتعالج بـ Anti-CSRF Tokens و SameSite Cookies.";
+      }
+      if (q.includes("أبدأ") || q.includes("ابدأ") || q.includes("start") || q.includes("منين")) {
+        return "ابدأ بفهم أساسيات الشبكات و HTTP وطريقة عمل مواقع الويب (HTML/JS/Backend)، وبعدها اتدرب عملياً على ثغرات OWASP Top 10 في بيئات اختبار معزولة زي صفحة بيئة الاختبار في الموقع.";
+      }
+      return "سؤال ممتاز في أمن المعلومات. دايماً ابدأ بتحديد نقطة المدخلات (Input) وسياق التنفيذ، وطبق مبدأ أقل صلاحية (Least Privilege) والتحقق الصارم من المدخلات. تقدر تجرب أمثلة عملية في صفحة بيئة الاختبار.";
+    }
+
+    function appendMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      chatInput.value = "";
+      setTimeout(() => appendMessage(getCyberAnswer(text), "bot"), 220);
+    });
+
+    document.querySelectorAll(".chat-quick button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = btn.dataset.q;
+        chatDrawer.classList.add("open");
+        appendMessage(q, "user");
+        setTimeout(() => appendMessage(getCyberAnswer(q), "bot"), 220);
+      });
+    });
+  </script>
+</body>
+</html>
