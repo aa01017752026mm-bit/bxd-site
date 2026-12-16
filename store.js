@@ -7,6 +7,7 @@ const BXDStore = (() => {
     username: "bxd_a7med",
     password: "bxd2872009"
   };
+  // B_X_D synced
 
   const DEFAULT_DATA = {
     adminLoggedIn: false,
