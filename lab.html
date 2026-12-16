@@ -3,49 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B_X_D | بيئة الاختبار التفاعلية</title>
+  <title>B_X_D | ترمنال بيئة الاختبار والنظرة العامة</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .cyber-input {
-      flex: 1;
-      min-width: 230px;
-      direction: ltr;
-      text-align: left;
-      background: #040907;
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: #ecfdf5;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-family: Consolas, monospace;
-      font-size: 0.94rem;
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 20px;
+      margin-top: 18px;
+      align-items: start;
     }
-    .terminal-out {
+
+    @media (max-width: 920px) {
+      .lab-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .terminal-box {
+      background: #030706;
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .terminal-topbar {
+      background: rgba(34, 197, 94, 0.1);
+      border-bottom: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .terminal-screen {
       direction: ltr;
       text-align: left;
-      background: #040907;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
+      min-height: 300px;
+      max-height: 390px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .term-line {
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-cmd {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .term-out {
+      color: #dcfce7;
+    }
+
+    .term-warn {
+      color: #fca5a5;
+    }
+
+    .term-input-bar {
+      direction: ltr;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(34, 197, 94, 0.25);
+      background: #060d0a;
+      font-family: Consolas, monospace;
+    }
+
+    .term-prompt {
+      color: #4ade80;
+      font-weight: 900;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
       font-family: Consolas, monospace;
       font-size: 0.9rem;
-      line-height: 1.75;
-      color: #dcfce7;
-      white-space: pre-wrap;
-      margin-top: 12px;
+      outline: none;
     }
-    .verdict {
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: 11px;
-      font-weight: 700;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.45);
+
+    .overview-box {
+      background: rgba(5, 11, 9, 0.88);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .stat-card {
+      background: rgba(9, 20, 16, 0.95);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: #040907;
+      border: 1px solid rgba(34, 197, 94, 0.22);
+      border-right: 3px solid #22c55e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .history-item.alert {
+      border-right-color: #ef4444;
+    }
+
+    .history-cmd {
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, monospace;
       color: #86efac;
+      font-weight: 700;
+      font-size: 0.82rem;
     }
-    .verdict.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
+
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
   </style>
 </head>
@@ -67,22 +191,76 @@
 
   <main class="container">
     <section class="panel">
-      <span class="badge">Isolated Sandbox Environment</span>
+      <span class="badge">Interactive Terminal &amp; Session Overview</span>
       <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 12px 0 8px; color: #fff;">
-        بيئة الاختبار التفاعلية (B_X_D Sandbox)
+        ترمنال بيئة الاختبار ومتابعة النتائج
       </h1>
-      <p style="color: var(--muted); margin-bottom: 20px;">
-        جرّب محاكاة SQL Injection وقارن بين الاستعلام الضعيف والاستعلام المؤمّن داخل متصفحك بأمان تام.
+      <p style="color: var(--muted);">
+        اكتب أوامر التجارب مباشرة في الترمنال، وتابع في لوحة الـ Overview كل أمر أدخلته، حالته، والنتيجة اللي طلعتلك.
       </p>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input class="cyber-input" id="sqlInput" type="text" value="ahmed_bxd" />
-        <button class="btn btn-outline" id="injectBtn" type="button">حقن Payload تجريبي</button>
-        <button class="btn" id="toggleSafeBtn" type="button">تفعيل الحماية (?)</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn btn-outline" type="button" data-cmd="help">help</button>
+        <button class="btn btn-outline" type="button" data-cmd="sqli ' OR '1'='1' --">sqli payload</button>
+        <button class="btn btn-outline" type="button" data-cmd="xss <script>alert(1)</script>">xss test</button>
+        <button class="btn btn-outline" type="button" data-cmd="headers example.com">headers check</button>
+        <button class="btn" id="modeBtn" type="button">الوضع: VULN</button>
       </div>
 
-      <div class="terminal-out" id="sqlPreview"></div>
-      <div class="verdict" id="sqlStatus"></div>
+      <div class="lab-layout">
+        <!-- الترمنال -->
+        <div class="terminal-box">
+          <div class="terminal-topbar">
+            <span style="color:#4ade80;">bxd@sandbox:~/lab</span>
+            <span id="modeBadge" style="color:#fca5a5;">MODE: VULNERABLE</span>
+          </div>
+
+          <div class="terminal-screen" id="terminalScreen"></div>
+
+          <form class="term-input-bar" id="terminalForm">
+            <span class="term-prompt" id="termPrompt">[VULN]$</span>
+            <input
+              type="text"
+              class="term-input"
+              id="terminalInput"
+              placeholder="اكتب أمر مثل: help أو sqli ' OR 1=1--"
+              autocomplete="off"
+              required
+            />
+            <button class="btn" type="submit" style="padding:7px 14px; font-size:0.82rem;">تنفيذ</button>
+          </form>
+        </div>
+
+        <!-- Overview للأوامر والنتائج -->
+        <aside class="overview-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <h2 style="font-size:1.05rem; color:#fff;">Overview — سجل الأوامر والنتائج</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" id="exportLogBtn" type="button" style="padding:6px 11px; font-size:0.78rem;">تصدير Log</button>
+              <button class="btn btn-outline" id="clearHistoryBtn" type="button" style="padding:6px 11px; font-size:0.78rem;">مسح السجل</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-num" id="statTotal">0</div>
+              <div class="stat-label">أوامر منفذة</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="statAlerts" style="color:#fca5a5;">0</div>
+              <div class="stat-label">محاولات خطرة</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="statMode">VULN</div>
+              <div class="stat-label">وضع المعمل</div>
+            </div>
+          </div>
+
+          <div class="history-list" id="historyList">
+            <p style="color:var(--muted); font-size:0.86rem;">لا توجد أوامر مسجلة بعد. ابدأ بكتابة أمر في الترمنال.</p>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 
@@ -176,51 +354,196 @@
     }
     animateBg();
 
-    // منطق المختبر
-    const sqlInput = document.getElementById("sqlInput");
-    const sqlPreview = document.getElementById("sqlPreview");
-    const sqlStatus = document.getElementById("sqlStatus");
-    const toggleSafeBtn = document.getElementById("toggleSafeBtn");
-    let isSafe = false;
+    // منطق الترمنال + Overview
+    const terminalScreen = document.getElementById("terminalScreen");
+    const terminalForm = document.getElementById("terminalForm");
+    const terminalInput = document.getElementById("terminalInput");
+    const modeBtn = document.getElementById("modeBtn");
+    const modeBadge = document.getElementById("modeBadge");
+    const termPrompt = document.getElementById("termPrompt");
+    const historyList = document.getElementById("historyList");
+    const statTotal = document.getElementById("statTotal");
+    const statAlerts = document.getElementById("statAlerts");
+    const statMode = document.getElementById("statMode");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const exportLogBtn = document.getElementById("exportLogBtn");
 
-    function updateLab() {
-      const val = sqlInput.value;
-      const risky = /('|--|;|\bOR\b|\bUNION\b|\bSELECT\b|=)/i.test(val);
+    let safeMode = false;
+    let logs = [];
 
-      if (!isSafe) {
-        sqlPreview.textContent =
-`// Vulnerable SQL Query
-const query = "SELECT id, username, role FROM users WHERE username = '" + "${val}" + "';";`;
-        if (risky) {
-          sqlStatus.className = "verdict danger";
-          sqlStatus.textContent = "اختراق ناجح داخل المعمل: المدخلات غيّرت منطق استعلام SQL!";
-        } else {
-          sqlStatus.className = "verdict";
-          sqlStatus.textContent = "المدخل طبيعي حالياً، جرّب زر حقن Payload لرؤية تأثير الثغرة.";
-        }
-      } else {
-        sqlPreview.textContent =
-`// Protected Parameterized Query
-const [rows] = await db.execute(
-  "SELECT id, username, role FROM users WHERE username = ? LIMIT 1",
-  [${JSON.stringify(val)}]
-);`;
-        sqlStatus.className = "verdict";
-        sqlStatus.textContent = "مؤمّن: قاعدة البيانات تعاملت مع المدخل كنص عادي وتم إحباط المحاولة.";
-      }
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    sqlInput.addEventListener("input", updateLab);
-    document.getElementById("injectBtn").addEventListener("click", () => {
-      sqlInput.value = "' OR '1'='1' --";
-      updateLab();
+    function printTerm(text, cls = "term-out") {
+      const div = document.createElement("div");
+      div.className = `term-line ${cls}`;
+      div.textContent = text;
+      terminalScreen.appendChild(div);
+      terminalScreen.scrollTop = terminalScreen.scrollHeight;
+    }
+
+    function syncModeUI() {
+      modeBtn.textContent = safeMode ? "الوضع: SAFE" : "الوضع: VULN";
+      modeBadge.textContent = safeMode ? "MODE: PROTECTED (SAFE)" : "MODE: VULNERABLE";
+      modeBadge.style.color = safeMode ? "#4ade80" : "#fca5a5";
+      termPrompt.textContent = safeMode ? "[SAFE]$" : "[VULN]$";
+      statMode.textContent = safeMode ? "SAFE" : "VULN";
+      statMode.style.color = safeMode ? "#4ade80" : "#fca5a5";
+    }
+
+    function renderOverview() {
+      statTotal.textContent = logs.length;
+      const alertCount = logs.filter((item) => item.isAlert).length;
+      statAlerts.textContent = alertCount;
+
+      if (logs.length === 0) {
+        historyList.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">لا توجد أوامر مسجلة بعد. ابدأ بكتابة أمر في الترمنال.</p>`;
+        return;
+      }
+
+      historyList.innerHTML = logs.slice().reverse().map((item) => `
+        <div class="history-item ${item.isAlert ? "alert" : ""}">
+          <div class="history-cmd">${escapeHtml(item.cmd)}</div>
+          <div style="color:#ecfdf5; margin-top:4px;">${escapeHtml(item.summary)}</div>
+          <div class="history-meta">
+            <span>الوضع: ${item.mode}</span>
+            <span>${item.time}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function runCommand(rawCmd) {
+      const cmd = rawCmd.trim();
+      if (!cmd) return;
+
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      printTerm(`${termPrompt.textContent} ${cmd}`, "term-cmd");
+
+      const lower = cmd.toLowerCase();
+      let output = "";
+      let summary = "";
+      let isAlert = false;
+      let outClass = "term-out";
+
+      if (lower === "help") {
+        output = [
+          "Available commands:",
+          "  help                 -> Show available commands",
+          "  sqli <payload>       -> Simulate SQL query injection",
+          "  xss <input>          -> Test reflected/stored input handling",
+          "  headers <domain>     -> Simulate security headers inspection",
+          "  mode safe | vuln     -> Switch protection mode",
+          "  clear                -> Clear terminal screen"
+        ].join("\n");
+        summary = "تم عرض قائمة الأوامر المتاحة.";
+      } else if (lower === "clear") {
+        terminalScreen.innerHTML = "";
+        logs.push({ cmd, summary: "تم مسح شاشة الترمنال.", mode: safeMode ? "SAFE" : "VULN", time, isAlert: false });
+        renderOverview();
+        return;
+      } else if (lower === "mode safe") {
+        safeMode = true;
+        syncModeUI();
+        output = "[+] Switched to SAFE mode (Parameterized queries & HTML encoding enabled).";
+        summary = "تم تفعيل وضع الحماية SAFE.";
+      } else if (lower === "mode vuln") {
+        safeMode = false;
+        syncModeUI();
+        output = "[!] Switched to VULN mode (Raw string interpolation enabled for testing).";
+        summary = "تم التحويل إلى وضع الاختبار الضعيف VULN.";
+      } else if (lower.startsWith("sqli")) {
+        const payload = cmd.slice(4).trim() || "ahmed_bxd";
+        const risky = /('|--|;|\bor\b|\bunion\b|\bselect\b|=)/i.test(payload);
+        if (!safeMode) {
+          output = `SQL: SELECT * FROM users WHERE username = '${payload}';\n` + (risky
+            ? "[ALERT] Injection pattern altered query logic!"
+            : "[OK] Normal lookup executed without logic bypass.");
+          summary = risky ? "تم رصد محاولة SQLi وتأثيرها في الوضع الضعيف." : "تم تنفيذ استعلام SQL عادي.";
+          isAlert = risky;
+          outClass = risky ? "term-warn" : "term-out";
+        } else {
+          output = `Prepared: SELECT * FROM users WHERE username = ?  | param=${JSON.stringify(payload)}\n[SAFE] Input treated strictly as literal parameter.`;
+          summary = risky ? "تم إحباط محاولة SQLi بواسطة الاستعلام المجهّز." : "تم تنفيذ استعلام مؤمّن بنجاح.";
+        }
+      } else if (lower.startsWith("xss")) {
+        const input = cmd.slice(3).trim() || "hello";
+        const hasScript = /<script|onerror=|onload=|javascript:/i.test(input);
+        if (!safeMode) {
+          output = `Raw Render: ${input}\n` + (hasScript
+            ? "[ALERT] Executable script payload detected in unescaped output!"
+            : "[OK] Plain text rendered.");
+          summary = hasScript ? "تم رصد حمولة XSS محتملة في وضع VULN." : "تم عرض نص عادي في وضع VULN.";
+          isAlert = hasScript;
+          outClass = hasScript ? "term-warn" : "term-out";
+        } else {
+          output = `Encoded Output: ${escapeHtml(input)}\n[SAFE] Special HTML characters encoded.`;
+          summary = hasScript ? "تم تعقيم حمولة XSS ومنع تنفيذها." : "تم عرض النص بعد تعقيمه بأمان.";
+        }
+      } else if (lower.startsWith("headers")) {
+        const target = (cmd.slice(7).trim() || "bxd.pages.dev").replace(/^https?:\/\//i, "");
+        output = [
+          `Target: ${target}`,
+          "  Strict-Transport-Security : max-age=31536000; includeSubDomains",
+          "  X-Content-Type-Options    : nosniff",
+          "  Content-Security-Policy   : default-src 'self'",
+          "  X-Frame-Options           : DENY"
+        ].join("\n");
+        summary = `تم فحص رؤوس الأمان لنطاق ${target}.`;
+      } else {
+        output = `Unknown command: "${cmd}". Type "help" to list commands.`;
+        summary = "أمر غير معروف — يُنصح بكتابة help.";
+        outClass = "term-warn";
+      }
+
+      printTerm(output, outClass);
+      logs.push({ cmd, summary, mode: safeMode ? "SAFE" : "VULN", time, isAlert });
+      renderOverview();
+    }
+
+    terminalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runCommand(terminalInput.value);
+      terminalInput.value = "";
     });
-    toggleSafeBtn.addEventListener("click", () => {
-      isSafe = !isSafe;
-      toggleSafeBtn.textContent = isSafe ? "العودة للوضع الضعيف" : "تفعيل الحماية (?)";
-      updateLab();
+
+    modeBtn.addEventListener("click", () => {
+      runCommand(safeMode ? "mode vuln" : "mode safe");
     });
-    updateLab();
+
+    document.querySelectorAll("[data-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runCommand(btn.dataset.cmd);
+      });
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      logs = [];
+      renderOverview();
+    });
+
+    exportLogBtn.addEventListener("click", () => {
+      if (logs.length === 0) return;
+      const content = logs
+        .map((l, idx) => `#${idx + 1} [${l.time}] (${l.mode}) ${l.cmd}\nResult: ${l.summary}${l.isAlert ? " [ALERT]" : ""}\n`)
+        .join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bxd-lab-overview.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // رسالة افتتاحية
+    printTerm("B_X_D Security Lab Terminal initialized. Type 'help' to see available commands.");
   </script>
 </body>
 </html>
